@@ -1,0 +1,139 @@
+{
+  "version": "0.1.0-seed",
+  "cards": [
+    {
+      "cardType": "procedure",
+      "id": "restraint-immobiliser-cattle",
+      "title": "Restraining cattle with an electric immobiliser",
+      "species": ["cattle"],
+      "purpose": "Safely immobilise voluntary muscles for castration, dehorning, branding, ear notching, tattooing, hoof care.",
+      "equipment": ["Immobiliser unit", "Output cable with clamps", "Crush pen with neck clamp", "Knee halter"],
+      "steps": [
+        "Use a dry, non-slippery holding pen, ideally with a neck clamp; tie the unit to the top rail.",
+        "Clamp the red cable to the corner of the mouth (inner cheek) and the black clamp to the tail root, on opposite sides of the animal for full immobilisation.",
+        "Check there is no whistling alarm; if there is, moisten the contact area or dip the clamp in water.",
+        "Set the level control to zero, switch on, then raise gradually until the animal is immobilised (suggested: bulls 8 or less, cows 10-12, calves 8-10).",
+        "Monitor breathing continuously and raise the level slightly if the animal starts to move."
+      ],
+      "safetyWarnings": [
+        "Never use on animals with any systemic disease.",
+        "If breathing does not resume within 15 seconds, decrease the output level, but not so far that immobilisation is lost.",
+        "An immobilised animal cannot swallow: do not give liquid treatments."
+      ],
+      "complications": ["Heavy breathing and excess saliva are normal; concern only if breathing does not stabilise."],
+      "vetRequiredWhen": ["Animal is sick", "Liquid drench is needed"],
+      "sourceCitations": [{ "document": "AgriSETA Learner Guide US 116219", "section": "1.2 Handling cattle with an immobiliser", "pageRange": "7-11" }]
+    },
+    {
+      "cardType": "procedure",
+      "id": "dehorning-calves",
+      "title": "Dehorning calves",
+      "species": ["cattle", "sheep", "goat"],
+      "purpose": "Prevent injury and bruising; best done at 2-4 weeks, as soon as the horn bud is palpable.",
+      "equipment": ["Dehorning iron or paste or de-budding forceps", "Clippers", "Petroleum jelly", "Tincture of iodine"],
+      "steps": [
+        "Cast or restrain the calf and clip the hair around the bud.",
+        "Iron: heat to red-hot and press on each bud for about 6 seconds, burning the skin ring around the bud.",
+        "Paste (caustic potash): smear petroleum jelly around the base, rub paste into the bud 15-20 seconds, keep it from moistening and running into eyes or skin.",
+        "Forceps (up to 4 months): disinfect, close jaws deeply around the bud, then paint the wound with iodine."
+      ],
+      "safetyWarnings": ["Mature horns connect to the frontal sinus; dehorning adults is painful and risky and should be done by a vet under local anaesthesia."],
+      "complications": ["Haemorrhage (figure-8 rope or cautery)", "Infection", "Sinusitis", "Abscess", "Skull cracking", "Blowfly strike"],
+      "vetRequiredWhen": ["Animal is mature", "Frontal sinus exposed", "Profuse bleeding"],
+      "sourceCitations": [{ "document": "AgriSETA Learner Guide US 116219", "section": "2.3 Dehorning of cattle", "pageRange": "13-15" }]
+    },
+    {
+      "cardType": "procedure",
+      "id": "dipping-cattle-sheep",
+      "title": "Dipping and spraying for external parasites",
+      "species": ["cattle", "sheep", "goat"],
+      "purpose": "Control ticks, lice, mange and other external parasites.",
+      "equipment": ["Plunge dip or spray race", "Dipstick (calibrated every 500 L)", "Dip compound", "Protective clothing and gloves"],
+      "steps": [
+        "Read the label and mix at the correct strength for the exact tank volume.",
+        "Wet the whole animal; for plunge dips the head must go under.",
+        "Record the tank level after dipping; before the next dipping re-measure to detect rain dilution and top up with dip.",
+        "Sheep: plunge each animal under at least twice; replenish before one third of the wash has been removed.",
+        "Hand-spray only for fewer than 25 animals (at least 10 L wash per animal); use hand-dressing only on local tick clusters."
+      ],
+      "safetyWarnings": ["Concentrated dips are poisonous; wear protective gear and lock dips away.", "Keep the label available in case of accidental poisoning."],
+      "complications": ["Poisoning if large areas are hand-dressed with concentrate."],
+      "vetRequiredWhen": ["Suspected dip poisoning"],
+      "sourceCitations": [{ "document": "AgriSETA Learner Guide US 116219", "section": "2.6 Techniques employed in the treatment of cattle and sheep", "pageRange": "20-26" }]
+    },
+    {
+      "cardType": "procedure",
+      "id": "oral-dosing-fluids",
+      "title": "Dosing and drenching with fluids",
+      "species": ["cattle", "sheep", "goat", "pig", "horse", "dog"],
+      "purpose": "Give oral remedies such as anthelmintics safely.",
+      "equipment": ["Dosing syringe or long-necked bottle", "Gag (if needed)", "Stomach tube (horses)"],
+      "steps": [
+        "Study the remedy's directions and check the syringe delivers the correct volume.",
+        "Hold the head slightly raised, not too high; do not hold the tongue.",
+        "Insert at the side of the mouth where the lips meet and give small quantities, letting the animal swallow.",
+        "Stop immediately if the animal coughs and release the head until coughing stops.",
+        "Sheep: up to 30-60 mL per syringe dose; use a gag for flocks."
+      ],
+      "safetyWarnings": ["Rough handling can puncture the throat and cause deaths, especially in sheep.", "Never use a drug whose contents are unknown.", "Aspiration causes pneumonia."],
+      "complications": ["Aspiration pneumonia", "Throat or mouth wall puncture"],
+      "vetRequiredWhen": ["Stomach tubing of horses unless trained"],
+      "sourceCitations": [{ "document": "AgriSETA Learner Guide US 116219", "section": "Oral administration; dosing of fluids", "pageRange": "29-35" }]
+    },
+    {
+      "cardType": "procedure",
+      "id": "injection-routes",
+      "title": "Giving injections and vaccinations",
+      "species": ["cattle", "sheep", "goat", "pig", "horse", "poultry"],
+      "purpose": "Subcutaneous, intramuscular and intravenous administration.",
+      "equipment": ["Sterile needle and syringe (new needle per animal where possible)", "Disinfectant"],
+      "steps": [
+        "Restrain the animal effectively and disinfect the skin and the bottle lid, avoiding disinfectant contact with live vaccines.",
+        "Subcutaneous: lift loose skin at the neck, shoulder or dewlap (pigs behind the ear) and inject under the skin.",
+        "Intramuscular: use neck, rump or buttock muscle, no more than 20 mL per site in large animals.",
+        "Intravenous: jugular vein (ear vein in pigs); raise the vein with a rope, confirm free blood flow from the needle, then inject slowly.",
+        "Pull back the plunger after placing the needle to check you are not in a vessel."
+      ],
+      "safetyWarnings": ["Irritant drugs must not be given subcutaneously.", "Perivascular leakage of irritant IV drugs causes tissue damage."],
+      "complications": ["Injection-site abscess", "Anaphylaxis", "Fever after some vaccines", "Skin scabs from IV leakage"],
+      "vetRequiredWhen": ["Anaphylaxis suspected", "Intravenous route is unfamiliar"],
+      "sourceCitations": [{ "document": "AgriSETA Learner Guide US 116219", "section": "Injections (parenteral administration) and vaccination", "pageRange": "35-39" }]
+    },
+    {
+      "cardType": "procedure",
+      "id": "intramammary-mastitis",
+      "title": "Intramammary treatment for mastitis",
+      "species": ["cattle", "sheep", "goat"],
+      "purpose": "Deliver treatment into the udder.",
+      "equipment": ["Intramammary tube or syringe", "Teat cannula (optional)", "Teat disinfectant"],
+      "steps": [
+        "Clean the teat thoroughly.",
+        "Insert the nozzle into the teat canal.",
+        "Squeeze in the contents and massage the udder upwards a few times."
+      ],
+      "safetyWarnings": ["Keep strict hygiene to avoid introducing infection."],
+      "complications": [],
+      "vetRequiredWhen": ["Systemic illness", "No response to treatment"],
+      "sourceCitations": [{ "document": "AgriSETA Learner Guide US 116219", "section": "Intra-mammary", "pageRange": "37" }]
+    },
+    {
+      "cardType": "procedure",
+      "id": "biosecurity-chemical-handling",
+      "title": "Handling dips, remedies and vaccines safely",
+      "species": [],
+      "purpose": "Biosecurity and operator safety.",
+      "equipment": ["Gloves", "Protective clothing", "Cold container for vaccines", "Calibrated equipment"],
+      "steps": [
+        "Check expiry dates and keep vaccines in a cold container.",
+        "Wear protective gear and avoid contaminating the environment, animal products or people.",
+        "Follow the label or the vet's prescription; never use an unknown substance.",
+        "Clean syringes and dosing guns after each use; do not use disinfectant on equipment for live vaccines, boil the dismantled parts in distilled or rain water instead.",
+        "Lock away dips and remedies; dispose of empty containers as the manufacturer prescribes."
+      ],
+      "safetyWarnings": ["Some dips look like milk; calves may drink them and die."],
+      "complications": [],
+      "vetRequiredWhen": ["Accidental ingestion by animal or person: give the label to the doctor or vet"],
+      "sourceCitations": [{ "document": "AgriSETA Learner Guide US 116219", "section": "3.1 Introduction; Handling of dips, remedies and vaccines", "pageRange": "40-42" }]
+    }
+  ]
+}

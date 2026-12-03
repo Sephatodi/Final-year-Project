@@ -628,11 +628,17 @@ function parseTanzaniaSTG(pages) {
       // Skip non-disease entries (preamble, introduction, background, etc.)
       if (/preamble|introduction|background|objective|general|key feature|section \d/i.test(diseaseName)) continue;
 
+      // Skip category headers (end with "Diseases", "Parasites", "Conditions")
+      if (/(?:Diseases|Parasites|Conditions|Toxicoses|Deficiencies|Disorders)\s*$/i.test(diseaseName)) continue;
+
       // Must have at least 3 chars and look like a disease name
-      if (diseaseName.length < 3 || diseaseName.length > 80) continue;
+      if (diseaseName.length < 3 || diseaseName.length > 60) continue;
 
       // Skip if it looks like a page number or dot leader remnant
       if (/^\d+$/.test(diseaseName)) continue;
+
+      // Skip lines that start with lowercase (continuation)
+      if (/^[a-z]/.test(diseaseName)) continue;
 
       entries.push({
         sectionNum,
@@ -814,24 +820,68 @@ function parseSheepAndGoatMedicine(pages) {
           'PATHOPHYSIOLOGY', 'EPIDEMIOLOGY', 'OVERVIEW',
           'BACKGROUND', 'DEFINITION', 'INTRODUCTION AND EPIDEMIOLOGY',
           'HERD HEALTH', 'FLOCK HEALTH', 'POPULATION MEDICINE',
-          'PRODUCTION MEDICINE', 'MANAGEMENT AND PREVENTION'
+          'PRODUCTION MEDICINE', 'MANAGEMENT AND PREVENTION',
+          'THERAPY', 'CLINICAL PATHOLOGY', 'GENERAL CONSIDERATIONS',
+          'DIAGNOSTIC PROCEDURES', 'DIAGNOSTIC PLAN', 'OUTBREAK ASSESSMENT',
+          'SCHEDULED MANAGEMENT', 'INTERVENTION(S)', 'INTEGRATED CONTROL',
+          'INTEGRATED PARASITE MANAGEMENT', 'MISCELLANEOUS VACCINE NOTES',
+          'OTHER VACCINES', 'VACCINES TO CONTROL ABORTION',
+          'BRED DOES AND DRY DOES', 'BUCKS', 'WEANLINGS',
+          'PATHOGENESIS AND CLINICAL SIGNS', 'CLINICAL SIGNS AND PATHOLOGY',
+          'TRANSMISSION AND PATHOGENESIS', 'LOCALIZATION OF NEUROLOGIC LESIONS',
+          'NEUROLOGIC', 'BRAIN STEM AND CRANIAL NERVE DISEASES',
+          'THYROID HORMONE AND REPRODUCTION',
+          'MANAGEMENT OF BACTERIAL', 'GENERAL CONSIDERATIONS IN'
         ];
         if (sectionLabels.includes(line.toUpperCase().trim())) continue;
 
-        // Skip sentence fragments (contain common sentence words)
-        if (/\b(?:is|are|was|were|been|has|have|had|may|can|should|will|would|could|this|that|these|those|after|before|during|because|since|when|where|while|although|however|therefore|thus|hence|also|which|who|whom|whose|what|why|how|associated|related|caused|predisposed|due|secondary|primary|result|following|develop|occur|include|characterized|manifest|present|typically|usually|often|rarely|commonly|generally|frequently|occasionally|sometimes|variable|depending)\b/i.test(line)) continue;
+        // Skip category headers (end with "Diseases", "Parasites", "Conditions")
+        if (/(?:Diseases|Parasites|Conditions|Toxicoses|Deficiencies|Disorders)\s*$/i.test(line)) continue;
+
+        // Skip "Causes of..." and "Miscellaneous Causes of..." section headers
+        if (/^(?:Miscellaneous\s+)?(?:Causes|Risk Factors|Predisposing Factors|Epidemiology|Pathogenesis|Clinical Signs|Clinical Features|Diagnosis|Treatment|Prevention|Management|Control|Prognosis|Complications|Summary|Overview|Introduction|Background|Definition|Anatomy|Physiology|Signalment|History|Locations|Changes|No Changes)\s+(?:of|in|and|for|with|due|to)\s+/i.test(line)) continue;
+
+        // Skip fragments with colons or specific non-disease patterns
+        if (/^(?:Egg yolk|No changes|Neuroanatomic|Mentation)\b/i.test(line)) continue;
+
+        // Skip diagnostic/procedure names that aren't diseases
+        if (/\b(?:Testing|Test|Screening|Procedure|Technique|Method|Approach|Plan|Strategy|Protocol|Cytology|Biopsy|Smear|Flush|Lavage|Culture|Assay|Panel|Profile|Count|Score|Index|Ratio|Calculation|Measurement|Determination|Assessment|Evaluation|Examination|Inspection|Palpation|Auscultation|Percussion|Observation|Monitoring|Surveillance|Screening|Diagnosis|Diagnostics|Therapy|Therapeutic|Treatment|Management|Surgery|Surgical|Operation|Anesthesia|Anesthetic|Analgesia|Analgesic|Sedation|Sedative|Restraint|Immobilization|Capture|Handling|Transport|Sorting|Weighing|Measuring|Recording|Documentation|Identification|Marking|Tagging|Banding|Tattooing|Branding|Registration|Reporting|Notification|Surveillance|Monitoring|Quarantine|Isolation|Biosecurity|Sanitation|Disinfection|Hygiene|Safety|Welfare|Quality|Assurance|Control|Prevention|Management)\b/i.test(line)) continue;
+
+        // Skip procedure names (not diseases)
+        if (/\b(?:Laparotomy|Mastectomy|Cryopreservation|Biopsy|Impression Smear|Flushing|Cytology|Resection|Repar|Castration|Amputation|Enucleation|Enterectomy|Gastrostomy|Rumenotomy|Abdominocentesis|Thoracocentesis|Cystocentesis|Arthrocentesis|Synoviocentesis|Tracheostomy|Esophagostomy|Gastrotomy|Enterotomy|Colectomy|Proctopexy|Colopexy|Bursoscopy|Arthroscopy|Laparoscopy|Endoscopy|Radiography|Ultrasonography|CT Scan|MRI|Electrocardiography|Echocardiography|Blood Gas Analysis|Culture|Sensitivity Testing|PCR|ELISA|Serology|Hematology|Biochemistry|Urinalysis|Fecal Flotation|McMaster|Chamber Counting|Hematocrit|Total Protein|Fibrinogen|Blood Smear|Differential Count|Platelet Count|Coagulation Profile|Thyroid Testing|Adrenal Testing|Insulin Testing|Ovulation Testing|Pregnancy Testing|Progesterone Testing|Relaxin Testing|Amylase|Lipase|Bile Acids|Ammonia|Glucose Tolerance|ACTH Stimulation|Dexamethasone Suppression|Methionine Loading|Protein Losing|Enteropathy|Loss|Ratio|Clearance|Fraction|Excretion|Reabsorption|Temperature|Pulse|Respiration|Mucous Membrane|Capillary Refill|Condition Score|Weight|Height|Length|Girth|Angle|Gauge|Caliper|Measure)\b/i.test(line)) continue;
+
+        // Skip management/production category names
+        if (/^(?:Bred Does|Dry Does|Milking Does|Feeder Lambs|Backgrounding|Grower|Finisher|Prestarter|Starter|Developer|Teaser Animals|Infertile Rams|Intact Males|Castrated Males|Rams|Bucks|Ewes|Does|Kids|Lambs|Neonates|Weanlings|Yearlings|Adults|Seniors|Geriatric|Prepubertal|Postpubertal|Pregnant|Lactating|Dry|Milking|Open|Bred|Flushing|Teasing|Bedding|Housing|Feeding|Watering|Mineral|Vitamin|Protein|Energy|Fiber|Forage|Concentrate|Pasture|Silage|Hay|Grain|Supplement|Premix|Additive|Probiotic|Prebiotic|Enzyme|Hormone|Antibiotic|Anthelmintic|Vaccine|Drug|Medication|Treatment|Prevention|Control|Management|Production|Economics|Marketing|Records|Identification|Tagging|Banding|Tattooing|Registration|Certification|Quarantine|Biosecurity|Sanitation|Disinfection|Hygiene|Safety|Welfare|Ethics|Behavior|Handling|Restraint|Transport|Loading|Unloading|Sorting|Shearing|Hoof Trimming|Teat Dipping|Udder Care|Naval Care|Ear Tagging|Castration|Dehorning|Disbudding|Tattooing|Branding|Cutting|Docking|Tailing|Crutching|Dagging|Scorching|Mulesing|Intramammary|Injection|Infusion|Oral Dosing|Drenching|Pour-on|Spray|Dip|Bath|Wash|Flush|Lavage|Instillation|Application|Topical|Subcutaneous|Intramuscular|Intravenous|Epidural|Intrathecal|Intraperitoneal|Intrapleural|Intr articular|Intrabursal|Intralesional|Intraocular|Intranasal|Intraaural|Intrauterine|Intravaginal|Intramammary|Intramural|Intradermal|Intragastric|Intraruminal|Intraperitoneal|Intravesical|Intrathecal|Intratracheal|Intrabronchial|Intra-alveolar|Intra-osseous|Intra-articular|Intra-bursal|Intra-lesional|Intra-ocular|Intra-nasal|Intra-aural|Intra-uterine|Intra-vaginal|Intra-mammary|Intra-mural|Intra-dermal|Intra-gastric|Intra-ruminal|Intra-peritoneal|Intra-vesical|Intra-thecal|Intra-tracheal|Intra-bronchial|Intra-alveolar|Intra-osseous)\b/i.test(line)) continue;
+
+        // Skip sentence fragments (contain common sentence words and verbs)
+        if (/\b(?:is|are|was|were|been|has|have|had|may|can|should|will|would|could|this|that|these|those|after|before|during|because|since|when|where|while|although|however|therefore|thus|hence|also|which|who|whom|whose|what|why|how|associated|related|caused|predisposed|due|secondary|primary|result|following|develop|occur|include|characterized|manifest|present|typically|usually|often|rarely|commonly|generally|frequently|occasionally|sometimes|variable|depending|maintain|ensure|introduce|perform|scores|decreased|proprioception|localization|infection|abscess|forming|bacteria|virus|mouth|vibriosis|mad|itch|angora|goats|solanum|amaranthus|pigweed|la|crosse|san|angelo|nairobi|flaviviridae|reoviridae|herpesvirus|food|drug|administration|fda)\b/i.test(line)) continue;
 
         // Skip lines that are too long to be headings (> 40 chars)
         if (line.length > 40) continue;
 
-        // Skip lines ending with commas, colons, or conjunctions
-        if (/[,:\-—]\s*$/.test(line)) continue;
+        // Skip lines ending with commas, colons, semicolons, dashes, or open/close parens
+        if (/[,:\-—;]$/.test(line)) continue;
+        if (/[()]$/.test(line) && !/^[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\s*\([A-Z]+\)$/.test(line)) continue;
+
+        // Skip lines with trailing page numbers or fragments
+        if (/\.\d+$/.test(line)) continue;
+        if (/\s+\([A-Z]+\)$/.test(line) && !/^[A-Z]/.test(line)) continue;
 
         // Skip "Clinical Signs and Diagnosis" and similar compound section headers
         if (/^(?:Clinical|Diagnosis|Treatment|Prevention|Etiology|Pathogenesis|Pathology|Management|Control|Prognosis|Signalment|History|Epidemiology|Overview|Introduction|Background|Definition|Summary|Causes|Symptoms|Signs|Complications)\s+(?:and|&|\/)\s+(?:Diagnosis|Treatment|Prevention|Etiology|Pathogenesis|Pathology|Management|Control|Prognosis|Signalment|History|Epidemiology|Overview|Introduction|Background|Definition|Summary|Causes|Symptoms|Signs|Complications)/i.test(line)) continue;
 
         // Skip single-word generic headings
-        if (/^(?:MINERALS?|VITAMINS?|PROTEINS?|FATS?|FEED|FEEDING|NUTRITION|WATER|SALT|ADDITIVES?|GENERAL|ANATOMY|PHYSIOLOGY|METHODS|TECHNIQUES|SUMMARY|REFERENCES|HERD|FLOCK|MANAGEMENT|PRODUCTION|ECONOMICS|HOUSING|FACILITIES|EQUIPMENT|BIOSECURITY|QUARANTINE|VACCINATION|PARASITES?|DEWORMING|DIPPING|SPRAYING|SURGERY|ANESTHESIA|ANALGESIA|SEDATION|REPRODUCTION|BREEDING|LACTATION|NEONATE|NEONATAL|NEOPLASIA|NEOPLASTIC|DEVELOPMENTAL|HEREDITARY|CONGENITAL|IDIOPATHIC|SIGNS|DIAGNOSIS|TREATMENT|PREVENTION|PROGNOSIS)$/i.test(line)) continue;
+        if (/^(?:MINERALS?|VITAMINS?|PROTEINS?|FATS?|FEED|FEEDING|NUTRITION|WATER|SALT|ADDITIVES?|GENERAL|ANATOMY|PHYSIOLOGY|METHODS|TECHNIQUES|SUMMARY|REFERENCES|HERD|FLOCK|MANAGEMENT|PRODUCTION|ECONOMICS|HOUSING|FACILITIES|EQUIPMENT|BIOSECURITY|QUARANTINE|VACCINATION|PARASITES?|DEWORMING|DIPPING|SPRAYING|SURGERY|ANESTHESIA|ANALGESIA|SEDATION|REPRODUCTION|BREEDING|LACTATION|NEONATE|NEONATAL|NEOPLASIA|NEOPLASTIC|DEVELOPMENTAL|HEREDITARY|CONGENITAL|IDIOPATHIC|SIGNS|DIAGNOSIS|TREATMENT|PREVENTION|PROGNOSIS|DISEASE|SYNDROME|TOXICITY|INFECTION|ZOONOSIS|GESTATION|MAMMARY|UREMI|GASTRITIS|ENTERITIS|COLITIS|ARTHRITIS|PNEUMONIA|MASTITIS|METRITIS|PYOMETRA|ABORTION|DYSTOCIA|INFERTILITY|CACHECTIC|EMACIATED|DEHYDRATED|ANEMIC|ICTERIC|OEDMATOUS|CYANOTIC|FEBRILE|PYREXIC|TACHYCARDIC|BRADYCARDIC|TACHYPNEIC|BRADYPNEIC|POLYPNEIC|APNEIC|DYSPNEIC|ORTHOPNEIC|HYPOPNEIC|HYPERVENTILATING|COUGHING|SNEEZING|NASAL|DISCHARGE|OCULAR|CONJUNCTIVAL|CORNEAL|RETINAL|LENS|UVEAL|IRIDAL|PUPILLARY|OPTIC|AUDITORY|AURICULAR|OTITIC|NASAL|ORAL|DENTAL|PHARYNGEAL|LARYNGEAL|TRACHEAL|BRONCHIAL|PULMONARY|THORACIC|ABDOMINAL|GASTRIC|INTESTINAL|COLONIC|RECTAL|HEPATIC|PANCREATIC|SPLENIC|RENAL|URETERAL|VESICAL|URETHRAL|PROSTATIC|TESTICULAR|EPIDIDYMAL|SCROTAL|PHALLIC|PREPUTIAL|VULVAR|VAGINAL|UTERINE|OVARIAN|MAMMARY|TEAT|UDDER|ABDOMINAL|PERITONEAL|PLEURAL|PERICARDIAL|MEDIASINAL|RETROPERITONEAL|SUBCUTANEOUS|INTRAMUSCULAR|SUBCUTANEOUS|MUSCULAR|TENDINOUS|LIGAMENTOUS|ARTICULAR|CARTILAGINOUS|OSTEAL|PERIOSTEAL|BONE|JOINT|MUSCLE|TENDON|LIGAMENTOUS|FASCIAL|SKIN|HAIR|WOOL|INTEGUMENTARY|LYMPHATIC|HEMATOPOIETIC|IMMUNE|CARDIOVASCULAR|RESPIRATORY|GASTROINTESTINAL|HEPATOBILIARY|URINARY|REPRODUCTIVE|MUSCULOSKELETAL|NEUROLOGIC|ENDOCRINE|OCULAR|AUDITORY|INTEGUMENTARY)\s*$/i.test(line)) continue;
+
+        // Skip names that are just a single generic word
+        if (/^(?:Disease|Diseases|Syndrome|Syndromes|Condition|Conditions|Disorder|Disorders|Deficiency|Deficiencies|Toxicity|Toxicosis|Toxicoses|Intoxication|Poisoning|Infection|Infections|Infestation|Infestations|Parasite|Parasites|Parasitic|Bacterial|Viral|Fungal|Protozoal|Metabolic|Nutritional|Toxic|Traumatic|Degenerative|Neoplastic|Congenital|Hereditary|Developmental|Anomaly|Anomalies|Abscess|Abscesses|Tumor|Tumors|Tumour|Tumours|Neoplasia|Neoplasias|Cancer|Cancers|Carcinoma|Carcinomas|Sarcoma|Sarcomas|Lymphoma|Lymphomas|Leukemia|Leukemias|Lymphoproliferative|Myeloproliferative|Hematologic|Immunologic|Lymphatic|Cardiovascular|Respiratory|Gastrointestinal|Hepatic|Renal|Urinary|Reproductive|Mammary|Neurologic|Musculoskeletal|Integumentary|Ocular|Auditory|Endocrine|Metabolic|Nutritional|Toxic|Traumatic|Degenerative|Neoplastic|Congenital|Hereditary|Developmental|Anomaly|Anomalies|Abscess|Abscesses|Tumor|Tumors|Tumour|Tumours|Neoplasia|Neoplasias|Cancer|Cancers|Carcinoma|Carcinomas|Sarcoma|Sarcomas|Lymphoma|Lymphomas|Leukemia|Leukemias|Hematologic|Immunologic|Lymphatic|Cardiovascular|Respiratory|Gastrointestinal|Hepatic|Renal|Urinary|Reproductive|Mammary|Neurologic|Musculoskeletal|Integumentary|Ocular|Auditory|Endocrine)\s*$/i.test(line)) continue;
+
+        // Skip lines that start with lowercase (continuation of previous line)
+        if (/^[a-z]/.test(line)) continue;
+
+        // Skip lines with more than 2 words that don't look like a disease name
+        // (disease names are typically 1-5 words, title case)
+        if (line.split(/\s+/).length > 6) continue;
 
         // Avoid duplicates
         const id = slugify(line);

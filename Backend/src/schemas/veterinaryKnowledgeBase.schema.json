@@ -1,338 +1,143 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://farm-aid.ai/schemas/veterinary-knowledge-base.json",
-  "title": "Veterinary Knowledge Base - Disease Card",
-  "description": "Structured disease card schema for livestock diagnostic RAG engine. Covers Tanzania Standard Treatment Guidelines (2022), Sheep & Goat Medicine (Pugh & Baird), AgriSETA Learner Guide (US 116219).",
+  "$id": "farm-aid/veterinaryKnowledgeBase.schema.json",
+  "title": "Farm-Aid Veterinary Knowledge Base",
   "type": "object",
-  "required": [
-    "cardId",
-    "source",
-    "diseaseName",
-    "species",
-    "clinicalSigns",
-    "visualLesions",
-    "differentialDiagnoses",
-    "treatmentControl",
-    "biosecurityAlert"
-  ],
+  "required": ["version", "cards"],
   "properties": {
-    "cardId": {
-      "type": "string",
-      "format": "uuid",
-      "description": "Unique identifier for this disease card"
-    },
-    "source": {
+    "version": { "type": "string" },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "cards": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/definitions/diseaseCard" },
+          { "$ref": "#/definitions/procedureCard" }
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "sourceCitation": {
       "type": "object",
-      "required": ["document", "section", "pageRange"],
+      "required": ["document", "section"],
       "properties": {
         "document": {
           "type": "string",
           "enum": [
-            "tanzania-standard-treatment-guidelines-2022",
-            "sheep-goat-medicine-pugh-baird",
-            "agriseta-learner-guide-us116219"
-          ],
-          "description": "Source document identifier"
+            "Tanzania Veterinary Standard Treatment Guidelines 2022",
+            "Sheep and Goat Medicine (Pugh & Baird)",
+            "AgriSETA Learner Guide US 116219"
+          ]
         },
-        "section": {
-          "type": "string",
-          "description": "Chapter/section name (e.g., 'Ruminant Diseases > Foot-and-Mouth Disease')"
-        },
-        "pageRange": {
-          "type": "string",
-          "description": "Page numbers in original PDF (e.g., '45-52')"
-        },
-        "paragraphIds": {
-          "type": "array",
-          "items": { "type": "string" },
-          "description": "Optional: specific paragraph identifiers for fine-grained citation"
-        }
+        "section": { "type": "string" },
+        "pageRange": { "type": "string", "description": "e.g. '14-15'" }
       }
     },
-    "diseaseName": {
-      "type": "string",
-      "description": "Primary veterinary name (e.g., 'Foot-and-Mouth Disease')"
-    },
-    "diseaseNameSetswana": {
-      "type": "string",
-      "description": "Local Setswana name if available"
-    },
-    "synonyms": {
-      "type": "array",
-      "items": { "type": "string" },
-      "description": "Alternative names, acronyms, local names (e.g., ['FMD', 'Aphthous Fever'])"
-    },
-    "species": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "enum": ["cattle", "goats", "sheep", "poultry", "pigs", "camels", "donkeys"]
-      },
-      "minItems": 1,
-      "description": "Affected species"
-    },
-    "causativeAgent": {
+    "diseaseCard": {
       "type": "object",
+      "required": ["cardType", "id", "name", "species", "sourceCitations"],
       "properties": {
-        "type": {
-          "type": "string",
-          "enum": ["virus", "bacterium", "parasite", "fungus", "prion", "toxin", "nutritional", "unknown"]
-        },
+        "cardType": { "const": "disease" },
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
         "name": { "type": "string" },
-        "strainSerotype": { "type": "string" },
-        "transmissionRoutes": {
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "species": {
           "type": "array",
+          "items": { "enum": ["cattle", "sheep", "goat", "pig", "poultry", "horse", "dog", "cat"] }
+        },
+        "category": {
+          "enum": ["bacterial", "viral", "parasitic-internal", "parasitic-external", "protozoal", "fungal", "metabolic", "nutritional", "toxic", "reproductive", "traumatic", "other"]
+        },
+        "clinicalSigns": { "type": "array", "items": { "type": "string" } },
+        "visualLesions": {
+          "type": "array",
+          "description": "Observable features a vision model can match against farmer photos",
           "items": {
-            "type": "string",
-            "enum": ["direct_contact", "aerosol", "fomites", "vector_borne", "oral", "vertical", "sexual", "unknown"]
+            "type": "object",
+            "required": ["bodySite", "description"],
+            "properties": {
+              "bodySite": { "type": "string" },
+              "description": { "type": "string" },
+              "colour": { "type": "string" },
+              "pattern": { "type": "string" }
+            }
           }
-        }
-      },
-      "required": ["type", "name"]
-    },
-    "clinicalSigns": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["sign", "frequency"],
-        "properties": {
-          "sign": { "type": "string" },
-          "frequency": {
-            "type": "string",
-            "enum": ["always", "common", "uncommon", "rare"]
-          },
-          "description": { "type": "string" },
-          "onsetTiming": { "type": "string" },
-          "speciesSpecific": {
-            "type": "array",
-            "items": { "type": "string" }
-          }
-        }
-      },
-      "description": "Observable clinical signs with frequency and species specificity"
-    },
-    "visualLesions": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["location", "description"],
-        "properties": {
-          "location": {
-            "type": "string",
-            "enum": [
-              "oral_cavity", "lips", "tongue", "gums", "dental_pad",
-              "nasal_planum", "eyes", "eyelids",
-              "coronary_band", "interdigital_space", "hooves", "dewclaws",
-              "udder", "teats",
-              "skin_general", "head", "neck", "flank", "perineum",
-              "respiratory_tract", "lungs", "trachea",
-              "gastrointestinal", "abomasum", "intestines",
-              "reproductive", "internal_organs"
-            ]
-          },
-          "description": {
-            "type": "string",
-            "description": "Visual description for vision model matching (e.g., 'vesicles 2-10mm, clear fluid, rupturing to erosions')"
-          },
-          "morphology": {
-            "type": "string",
-            "enum": ["vesicle", "bulla", "pustule", "ulcer", "erosion", "nodule", "papule", "plaque", "crust", "scab", "hemorrhage", "necrosis", "exudate", "swelling", "emphysema"]
-          },
-          "sizeRange": { "type": "string" },
-          "color": { "type": "string" },
-          "distribution": {
-            "type": "string",
-            "enum": ["focal", "multifocal", "diffuse", "linear", "annular"]
-          },
-          "progression": { "type": "string" },
-          "photoView": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": ["close_up", "wide_angle", "ventral", "lateral", "dorsal", "oral_open", "foot_lifted"]
-            },
-            "description": "Recommended camera angles for capturing this lesion"
-          }
-        }
-      },
-      "description": "Visible lesions for vision-model matching. This is the primary field for image-based retrieval."
-    },
-    "differentialDiagnoses": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["diseaseName", "discriminatingFeatures"],
-        "properties": {
-          "diseaseName": { "type": "string" },
-          "discriminatingFeatures": {
-            "type": "array",
-            "items": { "type": "string" },
-            "description": "Key features that distinguish this differential (e.g., 'FMD: coronary band vesicles + fever; Bluetongue: facial edema + coronitis without oral vesicles')"
-          },
-          "ruleOutTests": {
-            "type": "array",
-            "items": { "type": "string" }
-          }
-        }
-      },
-      "description": "Differential diagnoses with discriminating features for follow-up questioning"
-    },
-    "diagnosticApproach": {
-      "type": "object",
-      "properties": {
+        },
         "physicalExamChecks": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["check", "expectedFinding", "sourceRef"],
+            "required": ["check", "whyItMatters"],
             "properties": {
               "check": { "type": "string" },
-              "expectedFinding": { "type": "string" },
-              "sourceRef": {
-                "type": "string",
-                "description": "Reference to Sheep & Goat Medicine chapter/section (e.g., 'Ch.1 Physical Exam > Vital Signs')"
-              },
-              "species": { "type": "array", "items": { "type": "string" } }
+              "whyItMatters": { "type": "string" }
             }
-          },
-          "description": "Targeted physical exam checks from Sheep & Goat Medicine for narrowing diagnosis"
-        },
-        "vitalSigns": {
-          "type": "object",
-          "properties": {
-            "temperatureRange": { "type": "string" },
-            "heartRateRange": { "type": "string" },
-            "respiratoryRateRange": { "type": "string" },
-            "mucousMembraneColor": { "type": "string" },
-            "capillaryRefillTime": { "type": "string" },
-            "fAMACHAScore": { "type": "string" }
           }
         },
-        "labTests": {
-          "type": "array",
-          "items": { "type": "string" }
-        }
-      }
-    },
-    "treatmentControl": {
-      "type": "object",
-      "required": ["standardProtocol", "supportiveCare", "vaccination"],
-      "properties": {
-        "standardProtocol": {
-          "type": "string",
-          "description": "First-line treatment per Tanzania guidelines (e.g., 'No specific antiviral; supportive care, antibiotics for secondary infections')"
-        },
-        "supportiveCare": {
-          "type": "array",
-          "items": { "type": "string" }
-        },
-        "medications": {
+        "differentialDiagnoses": {
           "type": "array",
           "items": {
             "type": "object",
+            "required": ["diseaseId", "discriminatingFeature"],
             "properties": {
-              "name": { "type": "string" },
-              "class": { "type": "string" },
-              "dose": { "type": "string" },
-              "route": { "type": "string" },
-              "duration": { "type": "string" },
-              "withdrawalPeriod": { "type": "string" },
-              "prescriptionOnly": { "type": "boolean" }
-            },
-            "required": ["name", "class", "dose", "route"]
+              "diseaseId": { "type": "string" },
+              "discriminatingFeature": { "type": "string" }
+            }
           }
         },
-        "vaccination": {
+        "treatment": {
           "type": "object",
           "properties": {
-            "available": { "type": "boolean" },
-            "vaccineTypes": { "type": "array", "items": { "type": "string" } },
-            "schedule": { "type": "string" },
-            "notes": { "type": "string" }
+            "firstLine": { "type": "string" },
+            "supportive": { "type": "string" },
+            "vetOnly": { "type": "boolean", "default": true },
+            "withdrawalNote": { "type": "string" }
           }
         },
-        "biosecurityMeasures": {
+        "prevention": { "type": "array", "items": { "type": "string" } },
+        "biosecurityAlert": {
+          "type": "object",
+          "properties": {
+            "notifiable": { "type": "boolean" },
+            "zoonotic": { "type": "boolean" },
+            "isolateImmediately": { "type": "boolean" },
+            "instructions": { "type": "string" }
+          }
+        },
+        "redFlags": {
           "type": "array",
+          "description": "Signs that require urgent veterinary attention",
           "items": { "type": "string" }
         },
-        "disclaimer": {
-          "type": "string",
-          "default": "This information is for educational purposes. Always consult a licensed veterinarian for diagnosis and treatment. Do not administer prescription medications without veterinary supervision."
+        "farmerActionCardIds": { "type": "array", "items": { "type": "string" } },
+        "sourceCitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/sourceCitation" }
         }
       }
     },
-    "biosecurityAlert": {
+    "procedureCard": {
       "type": "object",
-      "required": ["isNotifiable", "alertLevel", "immediateActions"],
+      "required": ["cardType", "id", "title", "steps", "sourceCitations"],
       "properties": {
-        "isNotifiable": { "type": "boolean" },
-        "alertLevel": {
-          "type": "string",
-          "enum": ["routine", "elevated", "urgent", "emergency"]
-        },
-        "notifiableTo": {
+        "cardType": { "const": "procedure" },
+        "id": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+        "title": { "type": "string" },
+        "species": { "type": "array", "items": { "type": "string" } },
+        "purpose": { "type": "string" },
+        "equipment": { "type": "array", "items": { "type": "string" } },
+        "steps": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "safetyWarnings": { "type": "array", "items": { "type": "string" } },
+        "complications": { "type": "array", "items": { "type": "string" } },
+        "vetRequiredWhen": { "type": "array", "items": { "type": "string" } },
+        "sourceCitations": {
           "type": "array",
-          "items": { "type": "string" },
-          "description": "Authorities to notify (e.g., ['District Veterinary Officer', 'Department of Veterinary Services Botswana', 'OIE/WOAH'])"
-        },
-        "immediateActions": {
-          "type": "array",
-          "items": { "type": "string" },
-          "description": "Farmer-immediate actions (e.g., 'Isolate affected animals immediately', 'Do not move animals off farm', 'Contact DVO within 24 hours')"
-        },
-        "carcassHandling": { "type": "string" },
-        "movementRestrictions": { "type": "string" }
-      }
-    },
-    "farmerActionCards": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["action", "steps", "sourceRef"],
-        "properties": {
-          "action": { "type": "string" },
-          "steps": {
-            "type": "array",
-            "items": { "type": "string" }
-          },
-          "sourceRef": {
-            "type": "string",
-            "description": "AgriSETA guide reference (e.g., 'Module 3: Animal Handling > Restraint Techniques')"
-          },
-          "safetyPrecautions": { "type": "array", "items": { "type": "string" } },
-          "equipmentNeeded": { "type": "array", "items": { "type": "string" } }
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/sourceCitation" }
         }
-      },
-      "description": "Practical how-to cards from AgriSETA for farmer execution (isolation, dipping, drenching, injection, restraint)"
-    },
-    "seasonalRiskFactors": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "season": { "type": "string", "enum": ["wet", "dry", "transition"] },
-          "region": { "type": "string" },
-          "riskLevel": { "type": "string", "enum": ["low", "moderate", "high", "very_high"] },
-          "contributingFactors": { "type": "array", "items": { "type": "string" } }
-        },
-        "required": ["season", "riskLevel"]
       }
-    },
-    "tags": {
-      "type": "array",
-      "items": { "type": "string" },
-      "description": "Searchable tags (e.g., ['notifiable', 'viral', 'vesicular', 'ruminant', 'high_mortality'])"
-    },
-    "version": {
-      "type": "integer",
-      "default": 1
-    },
-    "lastReviewed": {
-      "type": "string",
-      "format": "date"
-    },
-    "reviewedBy": {
-      "type": "string"
     }
   }
 }

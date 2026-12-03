@@ -23,6 +23,7 @@ const marketRoutes = require('./src/routes/marketRoutes');
 const syncRoutes = require('./src/routes/syncRoutes');
 const notificationRoutes = require('./src/routes/notificationRoutes');
 const adminRoutes = require('./src/routes/adminRoutes');
+const diagnosticRoutes = require('./src/routes/diagnosticRoutes');
 
 const app = express();
 const server = http.createServer(app);
@@ -154,6 +155,7 @@ app.use('/api/market', marketRoutes);
 app.use('/api/sync', syncRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/diagnostic', diagnosticRoutes);
 
 // 404 handler
 app.use((req, res) => {

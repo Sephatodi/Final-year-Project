@@ -842,6 +842,11 @@ KnowledgeBase.deleteAnnouncement = async function (id) {
 // model defined on the shared sequelize so sequelize.sync() creates its table.
 const AuditLog = require('./AuditLog');
 const MarketPrice = MarketPriceModel;
+const DiagnosticRecord = require('./DiagnosticRecord');
+
+// Associations
+DiagnosticRecord.belongsTo(User, { foreignKey: 'userId', as: 'user' });
+User.hasMany(DiagnosticRecord, { foreignKey: 'userId', as: 'diagnosticRecords' });
 
 module.exports = {
   sequelize,
@@ -855,5 +860,6 @@ module.exports = {
   SyncQueue,
   KnowledgeBase,
   AuditLog,
-  MarketPrice
+  MarketPrice,
+  DiagnosticRecord
 };

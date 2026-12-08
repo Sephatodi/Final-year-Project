@@ -626,4 +626,236 @@ router.delete(
   adminController.deleteFile
 );
 
+// ===========================================
+// Media Library (Gallery/Collection Management)
+// ===========================================
+
+/**
+ * @route   GET /api/admin/media
+ * @desc    List all media files for gallery/collection
+ * @access  Admin
+ */
+router.get(
+  '/media',
+  [
+    query('page').optional().isInt({ min: 1 }).toInt(),
+    query('limit').optional().isInt({ min: 1, max: 100 }).toInt(),
+    query('type').optional().isString(),
+    query('status').optional().isIn(['pending', 'approved', 'rejected']),
+    query('search').optional().isString()
+  ],
+  validate,
+  adminController.listMedia
+);
+
+/**
+ * @route   POST /api/admin/media
+ * @desc    Upload media for gallery/collection
+ * @access  Admin
+ */
+router.post(
+  '/media',
+  upload.array('files', 20),
+  adminController.uploadMedia
+);
+
+/**
+ * @route   PUT /api/admin/media/:mediaId
+ * @desc    Update media metadata (title, description, status, tags)
+ * @access  Admin
+ */
+router.put(
+  '/media/:mediaId',
+  [
+    param('mediaId').isUUID(),
+    body('title').optional().isString().trim().isLength({ max: 200 }),
+    body('description').optional().isString().trim().isLength({ max: 1000 }),
+    body('status').optional().isIn(['pending', 'approved', 'rejected']),
+    body('tags').optional().isArray(),
+    body('collection').optional().isString()
+  ],
+  validate,
+  adminController.updateMedia
+);
+
+/**
+ * @route   DELETE /api/admin/media/:mediaId
+ * @desc    Delete media from gallery/collection
+ * @access  Admin
+ */
+router.delete(
+  '/media/:mediaId',
+  [
+    param('mediaId').isUUID()
+  ],
+  validate,
+  adminController.deleteMedia
+);
+
+/**
+ * @route   POST /api/admin/media/bulk-status
+ * @desc    Bulk update media status
+ * @access  Admin
+ */
+router.post(
+  '/media/bulk-status',
+  [
+    body('mediaIds').isArray().isLength({ min: 1, max: 100 }),
+    body('mediaIds.*').isUUID(),
+    body('status').isIn(['pending', 'approved', 'rejected'])
+  ],
+  validate,
+  adminController.bulkUpdateMediaStatus
+);
+
+// ===========================================
+// SEO Settings
+// ===========================================
+
+/**
+ * @route   GET /api/admin/seo/settings
+ * @desc    Get SEO settings
+ * @access  Admin
+ */
+router.get('/seo/settings', adminController.getSEOSettings);
+
+/**
+ * @route   PUT /api/admin/seo/settings
+ * @desc    Update SEO settings
+ * @access  Admin
+ */
+router.put(
+  '/seo/settings',
+  [
+    body('siteTitle').optional().isString().trim().isLength({ max: 100 }),
+    body('siteDescription').optional().isString().trim().isLength({ max: 300 }),
+    body('siteKeywords').optional().isString(),
+    body('ogTitle').optional().isString().trim().isLength({ max: 100 }),
+    body('ogDescription').optional().isString().trim().isLength({ max: 300 }),
+    body('ogImage').optional().isURL(),
+    body('twitterCard').optional().isIn(['summary', 'summary_large_image']),
+    body('twitterHandle').optional().isString().trim().isLength({ max: 50 }),
+    body('robotsTxt').optional().isString(),
+    body('sitemapEnabled').optional().isBoolean(),
+    body('structuredData').optional().isBoolean(),
+    body('canonicalUrls').optional().isBoolean(),
+    body('metaRobots').optional().isIn(['index, follow', 'noindex, follow', 'index, nofollow', 'noindex, nofollow'])
+  ],
+  validate,
+  adminController.updateSEOSettings
+);
+
+/**
+ * @route   POST /api/admin/seo/audit
+ * @desc    Audit a page for SEO
+ * @access  Admin
+ */
+router.post(
+  '/seo/audit',
+  [
+    body('url').isURL().withMessage('Valid URL is required')
+  ],
+  validate,
+  adminController.auditSEO
+);
+
+/**
+ * @route   POST /api/admin/seo/sitemap/generate
+ * @desc    Generate sitemap
+ * @access  Admin
+ */
+router.post('/seo/sitemap/generate', adminController.generateSitemap);
+
+/**
+ * @route   GET /api/admin/seo/robots
+ * @desc    Get robots.txt content
+ * @access  Admin
+ */
+router.get('/seo/robots', adminController.getRobotsTxt);
+
+/**
+ * @route   PUT /api/admin/seo/robots
+ * @desc    Update robots.txt
+ * @access  Admin
+ */
+router.put(
+  '/seo/robots',
+  [
+    body('content').isString()
+  ],
+  validate,
+  adminController.updateRobotsTxt
+);
+
+// ===========================================
+// Rider Upload Codes (for photo submissions)
+// ===========================================
+
+/**
+ * @route   POST /api/admin/upload-codes
+ * @desc    Create a new upload code for riders
+ * @access  Admin
+ */
+router.post(
+  '/upload-codes',
+  [
+    body('code').optional().isString().trim().isLength({ min: 4, max: 20 }),
+    body('description').optional().isString().trim().isLength({ max: 500 }),
+    body('expiresAt').optional().isISO8601(),
+    body('maxUploads').optional().isInt({ min: 1, max: 100 }),
+    body('allowedCollections').optional().isArray()
+  ],
+  validate,
+  adminController.createUploadCode
+);
+
+/**
+ * @route   GET /api/admin/upload-codes
+ * @desc    List all upload codes
+ * @access  Admin
+ */
+router.get(
+  '/upload-codes',
+  [
+    query('page').optional().isInt({ min: 1 }).toInt(),
+    query('limit').optional().isInt({ min: 1, max: 100 }).toInt(),
+    query('status').optional().isIn(['active', 'expired', 'used', 'all'])
+  ],
+  validate,
+  adminController.listUploadCodes
+);
+
+/**
+ * @route   PUT /api/admin/upload-codes/:codeId
+ * @desc    Update upload code
+ * @access  Admin
+ */
+router.put(
+  '/upload-codes/:codeId',
+  [
+    param('codeId').isUUID(),
+    body('description').optional().isString().trim().isLength({ max: 500 }),
+    body('expiresAt').optional().isISO8601(),
+    body('maxUploads').optional().isInt({ min: 1, max: 100 }),
+    body('status').optional().isIn(['active', 'revoked']),
+    body('allowedCollections').optional().isArray()
+  ],
+  validate,
+  adminController.updateUploadCode
+);
+
+/**
+ * @route   DELETE /api/admin/upload-codes/:codeId
+ * @desc    Delete/revoke upload code
+ * @access  Admin
+ */
+router.delete(
+  '/upload-codes/:codeId',
+  [
+    param('codeId').isUUID()
+  ],
+  validate,
+  adminController.deleteUploadCode
+);
+
 module.exports = router;

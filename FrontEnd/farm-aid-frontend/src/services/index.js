@@ -13,6 +13,11 @@ import pushNotificationService from './pushNotifications';
 import smsService from './sms';
 import socketService from './socket';
 import syncService from './sync';
+import marketApi from './marketApi';
+import mediaApi from './mediaApi';
+import seoApi from './seoApi';
+import galleryApi from './galleryApi';
+import riderApi from './riderApi';
 
 // Service aggregator for convenience
 const services = {
@@ -30,6 +35,11 @@ const services = {
   sms: smsService,
   geolocation: geolocationService,
   camera: cameraService,
+  market: marketApi,
+  media: mediaApi,
+  seo: seoApi,
+  gallery: galleryApi,
+  rider: riderApi,
 };
 
 export default services;

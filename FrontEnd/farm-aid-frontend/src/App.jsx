@@ -24,6 +24,8 @@ import IntegratedTelehealth from './pages/IntegratedTelehealth';
 import FarmerConsultation from './pages/FarmerConsultation';
 import DiseaseClassifier from './components/diseaseReporting/DiseaseClassifier';
 import ProtectedRoute from './components/ProtectedRoute';
+import Gallery from './pages/Gallery';
+import RiderUpload from './pages/RiderUpload';
 import { initializeDatabase, getAllDiseases, searchDiseasesBySymptom } from './db/diseases-db.js';
 import { AuthProvider } from './context/AuthContext';
 import { OfflineProvider } from './context/OfflineContext';
@@ -80,6 +82,10 @@ function App() {
               <Route path="/patients" element={<Patients />} />
               <Route path="/notification-center" element={<NotificationCenter />} />
               <Route path="/integrated-telehealth" element={<IntegratedTelehealth />} />
+
+              {/* Public Gallery & Rider Upload */}
+              <Route path="/gallery" element={<Gallery />} />
+              <Route path="/rider-upload" element={<RiderUpload />} />
 
               {/* Fallback */}
               <Route path="*" element={<Navigate to="/" replace />} />

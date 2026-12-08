@@ -1398,3 +1398,582 @@ function convertToCSV(items) {
 
   return csvRows.join('\n');
 }
+
+// ===========================================
+// Media Library (Gallery/Collection Management)
+// ===========================================
+
+/**
+ * List all media files for gallery/collection
+ */
+exports.listMedia = asyncHandler(async (req, res) => {
+  const { page = 1, limit = 20, type, status, search } = req.query;
+
+  // In a real implementation, this would query the database
+  // For now, return mock data
+  const mockMedia = [
+    {
+      id: 'media_1',
+      filename: 'cattle-herd-01.jpg',
+      originalName: 'Cattle Herd Grazing',
+      path: '/uploads/media/cattle-herd-01.jpg',
+      url: 'https://farm-aid.com/uploads/media/cattle-herd-01.jpg',
+      size: 2457600,
+      mimetype: 'image/jpeg',
+      title: 'Healthy Cattle Herd',
+      description: 'A herd of healthy Brahman cattle grazing in the Kalahari region',
+      tags: ['cattle', 'brahman', 'grazing', 'kalahari'],
+      collection: 'our-collection',
+      status: 'approved',
+      uploadedBy: 'admin_1',
+      uploadedAt: '2024-01-15T10:30:00Z',
+      approvedBy: 'admin_1',
+      approvedAt: '2024-01-15T11:00:00Z'
+    },
+    {
+      id: 'media_2',
+      filename: 'goat-farm-02.jpg',
+      originalName: 'Goat Farm Success Story',
+      path: '/uploads/media/goat-farm-02.jpg',
+      url: 'https://farm-aid.com/uploads/media/goat-farm-02.jpg',
+      size: 1894400,
+      mimetype: 'image/jpeg',
+      title: 'Boer Goat Farm',
+      description: 'Successful Boer goat farming operation in Ghanzi',
+      tags: ['goats', 'boer', 'farming', 'ghazi'],
+      collection: 'our-collection',
+      status: 'approved',
+      uploadedBy: 'rider_1',
+      uploadedAt: '2024-01-20T14:20:00Z',
+      approvedBy: 'admin_1',
+      approvedAt: '2024-01-21T09:15:00Z'
+    },
+    {
+      id: 'media_3',
+      filename: 'poultry-setup-03.jpg',
+      originalName: 'Modern Poultry Setup',
+      path: '/uploads/media/poultry-setup-03.jpg',
+      url: 'https://farm-aid.com/uploads/media/poultry-setup-03.jpg',
+      size: 3120000,
+      mimetype: 'image/jpeg',
+      title: 'Layer Poultry House',
+      description: 'Modern layer poultry housing with automated feeding',
+      tags: ['poultry', 'layers', 'automation', 'housing'],
+      collection: 'our-collection',
+      status: 'pending',
+      uploadedBy: 'rider_2',
+      uploadedAt: '2024-01-25T08:45:00Z',
+      approvedBy: null,
+      approvedAt: null
+    }
+  ];
+
+  let filteredMedia = mockMedia;
+  if (type) filteredMedia = filteredMedia.filter(m => m.mimetype.startsWith(type));
+  if (status) filteredMedia = filteredMedia.filter(m => m.status === status);
+  if (search) {
+    const s = search.toLowerCase();
+    filteredMedia = filteredMedia.filter(m => 
+      m.title.toLowerCase().includes(s) || 
+      m.description?.toLowerCase().includes(s) ||
+      m.tags?.some(t => t.toLowerCase().includes(s))
+    );
+  }
+
+  const start = (page - 1) * limit;
+  const paginatedMedia = filteredMedia.slice(start, start + parseInt(limit));
+
+  res.json({
+    success: true,
+    data: paginatedMedia,
+    pagination: {
+      page: parseInt(page),
+      limit: parseInt(limit),
+      total: filteredMedia.length,
+      pages: Math.ceil(filteredMedia.length / limit)
+    }
+  });
+});
+
+/**
+ * Upload media for gallery/collection
+ */
+exports.uploadMedia = asyncHandler(async (req, res) => {
+  if (!req.files || req.files.length === 0) {
+    throw new AppError('No files uploaded', 400, ERROR_CODES.NO_FILES_UPLOADED);
+  }
+
+  const { collection = 'our-collection', tags = [] } = req.body;
+  const parsedTags = typeof tags === 'string' ? JSON.parse(tags) : tags;
+
+  const files = req.files.map(file => ({
+    filename: file.filename,
+    originalName: file.originalname,
+    path: file.path,
+    url: `${process.env.BASE_URL || 'http://localhost:3000'}/uploads/${file.filename}`,
+    size: file.size,
+    mimetype: file.mimetype,
+    title: req.body.title || file.originalname,
+    description: req.body.description || '',
+    tags: parsedTags,
+    collection,
+    status: 'pending', // Requires admin approval
+    uploadedBy: req.user.id,
+    uploadedAt: new Date()
+  }));
+
+  // Save file metadata to database
+  const savedFiles = await saveMediaMetadata(files);
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'MEDIA_UPLOAD',
+    resource: 'media',
+    details: { fileCount: files.length, files: savedFiles.map(f => f.id), collection },
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json({
+    success: true,
+    data: savedFiles,
+    message: `Uploaded ${files.length} file(s) to ${collection} (pending approval)`
+  });
+});
+
+/**
+ * Update media metadata
+ */
+exports.updateMedia = asyncHandler(async (req, res) => {
+  const { mediaId } = req.params;
+  const updates = req.body;
+
+  // In a real implementation, this would update the database
+  // For now, return mock updated media
+  const updatedMedia = {
+    id: mediaId,
+    ...updates,
+    updatedAt: new Date(),
+    updatedBy: req.user.id
+  };
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'MEDIA_UPDATE',
+    resource: 'media',
+    resourceId: mediaId,
+    changes: updates,
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  // If status changed to approved, notify uploader
+  if (updates.status === 'approved') {
+    await sendNotification(req.user.id, {
+      type: 'MEDIA_APPROVED',
+      title: 'Media Approved',
+      message: 'Your uploaded media has been approved and added to the collection',
+      priority: 'normal'
+    });
+  }
+
+  res.json({
+    success: true,
+    data: updatedMedia,
+    message: 'Media updated successfully'
+  });
+});
+
+/**
+ * Delete media from gallery/collection
+ */
+exports.deleteMedia = asyncHandler(async (req, res) => {
+  const { mediaId } = req.params;
+
+  // In a real implementation, this would delete from database and storage
+  await deleteMediaFile(mediaId);
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'MEDIA_DELETE',
+    resource: 'media',
+    resourceId: mediaId,
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json({
+    success: true,
+    message: 'Media deleted successfully'
+  });
+});
+
+/**
+ * Bulk update media status
+ */
+exports.bulkUpdateMediaStatus = asyncHandler(async (req, res) => {
+  const { mediaIds, status } = req.body;
+
+  // In a real implementation, this would bulk update in database
+  const updatedCount = mediaIds.length;
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'MEDIA_BULK_STATUS_UPDATE',
+    resource: 'media',
+    details: { mediaIds, status, count: updatedCount },
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json({
+    success: true,
+    data: { updated: updatedCount },
+    message: `Updated ${updatedCount} media items to ${status}`
+  });
+});
+
+// ===========================================
+// SEO Settings
+// ===========================================
+
+/**
+ * Get SEO settings
+ */
+exports.getSEOSettings = asyncHandler(async (req, res) => {
+  // In a real implementation, this would fetch from database
+  const settings = {
+    siteTitle: 'FarmAID - Botswana\'s Leading Agri-Tech Solution',
+    siteDescription: 'Empowering Botswana\'s smallholder farmers with offline-first tools for herd tracking, disease management, and direct vet access.',
+    siteKeywords: 'farming, livestock, agriculture, Botswana, herd management, veterinary, agri-tech',
+    ogTitle: 'FarmAID - Future of Rural Livestock Management',
+    ogDescription: 'Join thousands of farmers in Botswana using FarmAID to increase productivity and health of their herds.',
+    ogImage: 'https://farm-aid.com/og-image.jpg',
+    twitterCard: 'summary_large_image',
+    twitterHandle: '@farm_aid_bw',
+    robotsTxt: 'User-agent: *\nAllow: /\n\nSitemap: https://farm-aid.com/sitemap.xml',
+    sitemapEnabled: true,
+    structuredData: true,
+    canonicalUrls: true,
+    metaRobots: 'index, follow'
+  };
+
+  res.json({
+    success: true,
+    data: settings
+  });
+});
+
+/**
+ * Update SEO settings
+ */
+exports.updateSEOSettings = asyncHandler(async (req, res) => {
+  const updates = req.body;
+
+  // In a real implementation, this would update database
+  const newSettings = {
+    ...updates,
+    updatedAt: new Date(),
+    updatedBy: req.user.id
+  };
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'SEO_SETTINGS_UPDATE',
+    resource: 'seo_settings',
+    changes: updates,
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json({
+    success: true,
+    data: newSettings,
+    message: 'SEO settings updated successfully'
+  });
+});
+
+/**
+ * Audit a page for SEO
+ */
+exports.auditSEO = asyncHandler(async (req, res) => {
+  const { url } = req.body;
+
+  // In a real implementation, this would run an SEO audit
+  // For now, return mock audit results
+  const auditResults = {
+    url,
+    score: 85,
+    issues: [
+      { type: 'warning', message: 'Meta description is slightly over 160 characters', element: 'meta[name="description"]' },
+      { type: 'info', message: 'Page has structured data (JSON-LD)', element: 'script[type="application/ld+json"]' },
+      { type: 'success', message: 'Title tag is optimal length', element: 'title' },
+      { type: 'success', message: 'Open Graph tags are present', element: 'meta[property^="og:"]' },
+      { type: 'warning', message: 'Only 2 internal links found', element: 'a[href]' }
+    ],
+    recommendations: [
+      'Shorten meta description to under 160 characters',
+      'Add more internal links to related content',
+      'Consider adding FAQ schema for better rich snippets'
+    ],
+    timestamp: new Date().toISOString()
+  };
+
+  res.json({
+    success: true,
+    data: auditResults
+  });
+});
+
+/**
+ * Generate sitemap
+ */
+exports.generateSitemap = asyncHandler(async (req, res) => {
+  // In a real implementation, this would generate and save sitemap.xml
+  const sitemapUrl = `${process.env.BASE_URL || 'http://localhost:3000'}/sitemap.xml`;
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'SITEMAP_GENERATE',
+    resource: 'sitemap',
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json({
+    success: true,
+    data: { sitemapUrl, generatedAt: new Date().toISOString() },
+    message: 'Sitemap generated successfully'
+  });
+});
+
+/**
+ * Get robots.txt content
+ */
+exports.getRobotsTxt = asyncHandler(async (req, res) => {
+  // In a real implementation, this would fetch from database/file
+  const content = 'User-agent: *\nAllow: /\n\nSitemap: https://farm-aid.com/sitemap.xml';
+
+  res.json({
+    success: true,
+    data: { content }
+  });
+});
+
+/**
+ * Update robots.txt
+ */
+exports.updateRobotsTxt = asyncHandler(async (req, res) => {
+  const { content } = req.body;
+
+  // In a real implementation, this would save to file/database
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'ROBOTS_TXT_UPDATE',
+    resource: 'robots_txt',
+    changes: { content },
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json({
+    success: true,
+    message: 'robots.txt updated successfully'
+  });
+});
+
+// ===========================================
+// Rider Upload Codes (for photo submissions)
+// ===========================================
+
+/**
+ * Create a new upload code for riders
+ */
+exports.createUploadCode = asyncHandler(async (req, res) => {
+  const { code, description, expiresAt, maxUploads = 10, allowedCollections = ['our-collection'] } = req.body;
+
+  // Generate code if not provided
+  const uploadCode = code || generateUploadCode();
+
+  // In a real implementation, this would save to database
+  const newCode = {
+    id: generateId(),
+    code: uploadCode,
+    description,
+    expiresAt: expiresAt ? new Date(expiresAt) : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days default
+    maxUploads,
+    usedUploads: 0,
+    allowedCollections,
+    status: 'active',
+    createdBy: req.user.id,
+    createdAt: new Date()
+  };
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'UPLOAD_CODE_CREATE',
+    resource: 'upload_code',
+    resourceId: newCode.id,
+    details: { code: uploadCode, maxUploads, allowedCollections },
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.status(201).json({
+    success: true,
+    data: newCode,
+    message: 'Upload code created successfully'
+  });
+});
+
+/**
+ * List all upload codes
+ */
+exports.listUploadCodes = asyncHandler(async (req, res) => {
+  const { page = 1, limit = 20, status } = req.query;
+
+  // In a real implementation, this would fetch from database
+  const mockCodes = [
+    {
+      id: 'code_1',
+      code: 'FARM2024',
+      description: 'Main collection upload code for field agents',
+      expiresAt: '2024-12-31T23:59:59Z',
+      maxUploads: 50,
+      usedUploads: 12,
+      allowedCollections: ['our-collection', 'success-stories'],
+      status: 'active',
+      createdBy: 'admin_1',
+      createdAt: '2024-01-01T00:00:00Z'
+    },
+    {
+      id: 'code_2',
+      code: 'RIDER001',
+      description: 'Code for Rider John - livestock photography',
+      expiresAt: '2024-06-30T23:59:59Z',
+      maxUploads: 20,
+      usedUploads: 20,
+      allowedCollections: ['our-collection'],
+      status: 'used',
+      createdBy: 'admin_1',
+      createdAt: '2024-01-15T00:00:00Z'
+    }
+  ];
+
+  let filteredCodes = mockCodes;
+  if (status && status !== 'all') {
+    if (status === 'expired') {
+      filteredCodes = mockCodes.filter(c => new Date(c.expiresAt) < new Date());
+    } else {
+      filteredCodes = mockCodes.filter(c => c.status === status);
+    }
+  }
+
+  const start = (page - 1) * limit;
+  const paginatedCodes = filteredCodes.slice(start, start + parseInt(limit));
+
+  res.json({
+    success: true,
+    data: paginatedCodes,
+    pagination: {
+      page: parseInt(page),
+      limit: parseInt(limit),
+      total: filteredCodes.length,
+      pages: Math.ceil(filteredCodes.length / limit)
+    }
+  });
+});
+
+/**
+ * Update upload code
+ */
+exports.updateUploadCode = asyncHandler(async (req, res) => {
+  const { codeId } = req.params;
+  const updates = req.body;
+
+  // In a real implementation, this would update database
+  const updatedCode = {
+    id: codeId,
+    ...updates,
+    updatedAt: new Date(),
+    updatedBy: req.user.id
+  };
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'UPLOAD_CODE_UPDATE',
+    resource: 'upload_code',
+    resourceId: codeId,
+    changes: updates,
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json({
+    success: true,
+    data: updatedCode,
+    message: 'Upload code updated successfully'
+  });
+});
+
+/**
+ * Delete/revoke upload code
+ */
+exports.deleteUploadCode = asyncHandler(async (req, res) => {
+  const { codeId } = req.params;
+
+  // In a real implementation, this would delete from database
+
+  // Log the admin action
+  await AuditLog.create({
+    userId: req.user.id,
+    action: 'UPLOAD_CODE_DELETE',
+    resource: 'upload_code',
+    resourceId: codeId,
+    ipAddress: req.ip,
+    userAgent: req.get('User-Agent')
+  });
+
+  res.json({
+    success: true,
+    message: 'Upload code revoked successfully'
+  });
+});
+
+// ===========================================
+// Helper Functions for Media/Upload Codes
+// ===========================================
+
+async function saveMediaMetadata(files) {
+  // This would save file metadata to database
+  // Placeholder implementation
+  return files.map((file, index) => ({
+    id: 'media_' + Date.now() + '_' + index,
+    ...file
+  }));
+}
+
+async function deleteMediaFile(mediaId) {
+  // This would delete file and its metadata
+  // Placeholder implementation
+  return true;
+}
+
+function generateUploadCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // Excludes confusing chars
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}

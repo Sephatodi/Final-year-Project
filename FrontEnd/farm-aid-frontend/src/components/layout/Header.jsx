@@ -83,7 +83,9 @@ const Header = () => {
             <Link to="/knowledge-base" className="text-gray-600 dark:text-gray-300 hover:text-[#1e9d56] dark:hover:text-[#1e9d56] font-medium text-sm transition-colors">
               {t('Knowledge') || 'Knowledge Base'}
             </Link>
-           
+            <Link to="/gallery" className="text-gray-600 dark:text-gray-300 hover:text-[#1e9d56] dark:hover:text-[#1e9d56] font-medium text-sm transition-colors">
+              Gallery
+            </Link>
             {user && (
               <Link to={getDashboardLink()} className="text-gray-600 dark:text-gray-300 hover:text-[#1e9d56] dark:hover:text-[#1e9d56] font-medium text-sm transition-colors">
                 {t('Dashboard') || 'Dashboard'}
@@ -187,6 +189,9 @@ const Header = () => {
             </Link>
             <Link to="/knowledge-base" className="block px-2 py-2 text-gray-600 dark:text-gray-300 hover:text-[#1e9d56] font-medium transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
               {t('nav.knowledge') || 'Knowledge Base'}
+            </Link>
+            <Link to="/gallery" className="block px-2 py-2 text-gray-600 dark:text-gray-300 hover:text-[#1e9d56] font-medium transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
+              Gallery
             </Link>
 
             {user && (

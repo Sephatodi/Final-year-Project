@@ -385,14 +385,14 @@ const FarmerDashboard = () => {
           <Link to="/alerts" className="flex items-center gap-3 px-4 py-3.5 text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-semibold rounded-xl transition-colors">
             <Bell className="w-5 h-5" /> Alerts
           </Link>
-          <div className="flex items-center gap-3 px-4 py-3.5 text-gray-400 font-semibold rounded-xl cursor-not-allowed opacity-50">
+          <Link to="/market" className="flex items-center gap-3 px-4 py-3.5 text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-semibold rounded-xl transition-colors">
             <Store className="w-5 h-5" /> Market (Offline)
-          </div>
+          </Link>
           <Link to="/knowledge-base" className="flex items-center gap-3 px-4 py-3.5 text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-semibold rounded-xl transition-colors">
             <BookOpen className="w-5 h-5" /> Knowledge Base
           </Link>
-          <Link to="/telehealth" className="flex items-center gap-3 px-4 py-3.5 text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-semibold rounded-xl transition-colors">
-            <GraduationCap className="w-5 h-5" /> Request Consultation
+          <Link to="/consultation-request" className="flex items-center gap-3 px-4 py-3.5 text-gray-500 hover:bg-gray-50 hover:text-gray-900 font-semibold rounded-xl transition-colors">
+            <Headphones className="w-5 h-5" /> Request Consultation
           </Link>
         </nav>
 

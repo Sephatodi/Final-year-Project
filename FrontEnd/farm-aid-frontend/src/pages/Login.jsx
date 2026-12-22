@@ -23,7 +23,6 @@ const Login = () => {
   // Form State
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('farmer');
   const [showPassword, setShowPassword] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -142,31 +141,8 @@ const Login = () => {
 
           <div className="mt-12 md:mt-8 flex-grow flex flex-col justify-center max-w-md w-full mx-auto">
             {/* Headers */}
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Farmer Login</h2>
-            <p className="text-gray-500 mb-6 text-lg">Enter your credentials to manage your farm</p>
-
-            {/* Role Selection */}
-            <div className="mb-6">
-              <label className="block text-sm font-bold text-gray-700 mb-2">
-                Account Type
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {['farmer', 'expert', 'admin'].map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    onClick={() => setRole(r)}
-                    className={`px-4 py-2 rounded-lg font-semibold capitalize transition-all ${
-                      role === r
-                        ? 'bg-[#E35D18] text-white shadow-md'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                    }`}
-                  >
-                    {r}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">Sign In</h2>
+            <p className="text-gray-500 mb-6 text-lg">Enter your email and password to access your farm portal</p>
 
             {errorMsg && (
               <div className="mb-6 bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm font-bold">
@@ -232,11 +208,11 @@ const Login = () => {
 
               {/* Demo Credentials Info */}
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-xs text-blue-800">
-                <p className="font-semibold mb-1">Demo Credentials:</p>
+                <p className="font-semibold mb-1">Demo Credentials (sign in with your registered email):</p>
                 <p>Farmer: farmer@example.com / Test123!</p>
-                <p>Expert: expert@example.com / Test123!</p>
+                <p>Veterinarian: expert@example.com / Test123!</p>
                 <p>Admin: admin@example.com / Test123!</p>
-                <p className="text-xs text-blue-600 mt-1">* Use any email to register a new account</p>
+                <p className="text-xs text-blue-600 mt-1">Each email is tied to one account type. You are redirected to your role's dashboard automatically.</p>
               </div>
 
               {/* Submit Button */}

@@ -48,14 +48,6 @@ const Header = () => {
 
   return (
     <header className="w-full">
-      {/* Top Banner - Botswana Announcement */}
-      <div className="bg-[#1e9d56] text-white py-2 text-center text-sm font-medium">
-        <span>🇧🇼 {t('common:landing.announcement')} 🇧🇼</span>
-        <a href="#learn-more" className="ml-2 underline hover:text-green-100 font-semibold">
-          {t('common:landing.learnMore')}
-        </a>
-      </div>
-
       {/* Main Nav */}
       <nav className="bg-white dark:bg-gray-900 px-4 py-4 shadow-sm sticky top-0 z-50 transition-colors">
         <div className="container mx-auto flex justify-between items-center max-w-7xl">

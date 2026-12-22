@@ -1288,5 +1288,5 @@ export async function getAllMedicines() {
 // EXPORT DATABASE INSTANCE
 // ============================================
 
-export { db };
+export { db, diseaseDocuments };
 export default db;

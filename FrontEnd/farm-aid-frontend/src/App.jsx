@@ -23,6 +23,8 @@ import TelehealthVetConsult from './pages/TelehealthVetConsult';
 import IntegratedTelehealth from './pages/IntegratedTelehealth';
 import FarmerConsultation from './pages/FarmerConsultation';
 import DiseaseClassifier from './components/diseaseReporting/DiseaseClassifier';
+import Market from './pages/Market';
+import RequestConsultation from './pages/RequestConsultation';
 import ProtectedRoute from './components/ProtectedRoute';
 import { initializeDatabase, getAllDiseases, searchDiseasesBySymptom } from './db/diseases-db.js';
 import { AuthProvider } from './context/AuthContext';
@@ -70,6 +72,8 @@ function App() {
               <Route path="/account-settings" element={<AccountSettings />} />
               <Route path="/security" element={<SecuritySettings />} />
               <Route path="/symptom-checker" element={<SymptomChecker />} />
+              <Route path="/market" element={<Market />} />
+              <Route path="/consultation-request" element={<RequestConsultation />} />
               <Route path="/report-disease" element={<DiseaseReporting />} />
               <Route path="/ai-detector" element={<DiseaseClassifier />} />
               <Route path="/telehealth" element={<IntegratedTelehealth />} />

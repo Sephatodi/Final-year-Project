@@ -61,7 +61,6 @@ const DEMO_ACCOUNTS = [
 
 function seedDemoAccounts() {
   try {
-    if (localStorage.getItem('farmaid_demo_seeded')) return;
     const users = readLocalUsers();
     let added = false;
     DEMO_ACCOUNTS.forEach((acct) => {
@@ -81,7 +80,6 @@ function seedDemoAccounts() {
       }
     });
     if (added) writeLocalUsers(users);
-    localStorage.setItem('farmaid_demo_seeded', '1');
   } catch {
     /* ignore seeding failures */
   }

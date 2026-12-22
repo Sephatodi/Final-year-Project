@@ -28,6 +28,18 @@ const Login = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Quick sign in with temporary demo credentials for each user type
+  const handleQuickLogin = async (role) => {
+    const creds = {
+      farmer: { email: 'farmer@example.com', password: 'Test123!' },
+      veterinarian: { email: 'expert@example.com', password: 'Test123!' },
+      admin: { email: 'admin@example.com', password: 'Test123!' },
+    };
+    setEmail(creds[role].email);
+    setPassword(creds[role].password);
+    await handleLogin({ preventDefault: () => {} });
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setIsLoading(true);
@@ -213,6 +225,34 @@ const Login = () => {
                 <p>Veterinarian: expert@example.com / Test123!</p>
                 <p>Admin: admin@example.com / Test123!</p>
                 <p className="text-xs text-blue-600 mt-1">Each email is tied to one account type. You are redirected to your role's dashboard automatically.</p>
+              </div>
+
+              {/* Quick Sign In - Temporary Logins */}
+              <div className="mb-6">
+                <p className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">Or sign in as:</p>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleQuickLogin('farmer')}
+                    className="bg-[#12ca49] hover:bg-[#0ea83d] text-white text-xs font-bold py-2 rounded-lg transition shadow-sm"
+                  >
+                    Farmer
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickLogin('veterinarian')}
+                    className="bg-blue-500 hover:bg-blue-600 text-white text-xs font-bold py-2 rounded-lg transition shadow-sm"
+                  >
+                    Veterinarian
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickLogin('admin')}
+                    className="bg-gray-700 hover:bg-gray-800 text-white text-xs font-bold py-2 rounded-lg transition shadow-sm"
+                  >
+                    Admin
+                  </button>
+                </div>
               </div>
 
               {/* Submit Button */}
